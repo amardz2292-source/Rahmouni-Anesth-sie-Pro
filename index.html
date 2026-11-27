@@ -555,5 +555,65 @@ function showSection(id) {
 }
 </script>
 
+<!-- CALCULATEUR PATIENT -->
+<div class="card" id="patient-calculator">
+  <h2>🩺 Calculateur Patient</h2>
+
+  <label>Poids réel (kg)</label>
+  <input id="calcWeight" type="number" min="1" placeholder="Poids en kg">
+
+  <label>Taille (cm)</label>
+  <input id="calcHeight" type="number" min="1" placeholder="Taille en cm">
+
+  <label>Sexe</label>
+  <select id="calcSex">
+    <option value="male">Homme</option>
+    <option value="female">Femme</option>
+  </select>
+
+  <button onclick="calculateAnesthesiaPatient()">
+    Calculer
+  </button>
+
+  <div class="result" id="anesthesiaPatientResult">
+    Entrez les données du patient.
+  </div>
+</div>
+
+<script>
+function calculateAnesthesiaPatient() {
+  const weight = Number(document.getElementById("calcWeight").value);
+  const height = Number(document.getElementById("calcHeight").value);
+  const sex = document.getElementById("calcSex").value;
+
+  if (!weight || !height || weight <= 0 || height <= 0) {
+    alert("Veuillez entrer un poids et une taille valides.");
+    return;
+  }
+
+  const heightM = height / 100;
+  const bmi = weight / (heightM * heightM);
+
+  const ibw = sex === "male"
+    ? 50 + 0.91 * (height - 152.4)
+    : 45.5 + 0.91 * (height - 152.4);
+
+  if (ibw <= 0) {
+    alert("Vérifiez la taille du patient.");
+    return;
+  }
+
+  const vt6 = ibw * 6;
+  const vt8 = ibw * 8;
+
+  document.getElementById("anesthesiaPatientResult").innerHTML =
+    "BMI : " + bmi.toFixed(1) + "<br>" +
+    "Poids idéal estimé : " + ibw.toFixed(1) + " kg<br>" +
+    "VT à 6 mL/kg PBW : " + Math.round(vt6) + " mL<br>" +
+    "VT à 8 mL/kg PBW : " + Math.round(vt8) + " mL<br>" +
+    "<small>Valeurs indicatives à valider selon le contexte clinique.</small>";
+}
+</script>
+
 </body>
 </html>
