@@ -405,6 +405,194 @@ footer {
 
 <div class="container">
 
+<!-- CALCULATEUR PATIENT PRINCIPAL -->
+<section class="patient-start">
+  <h2>🩺 Calculateur Patient</h2>
+
+  <label>Type de patient</label>
+  <select id="rpType">
+    <option value="adult">Adulte</option>
+    <option value="child">Enfant</option>
+  </select>
+
+  <div class="rp-grid">
+    <div>
+      <label>Poids (kg)</label>
+      <input id="rpWeight" type="number" min="0.5" step="0.1" placeholder="Poids">
+    </div>
+    <div>
+      <label>Taille (cm)</label>
+      <input id="rpHeight" type="number" min="30" max="250" placeholder="Taille">
+    </div>
+    <div>
+      <label>Âge (ans)</label>
+      <input id="rpAge" type="number" min="0" max="120" step="0.1" placeholder="Âge">
+    </div>
+    <div>
+      <label>Sexe</label>
+      <select id="rpSex">
+        <option value="male">Homme</option>
+        <option value="female">Femme</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="rp-results">
+    <h3>Résultats automatiques</h3>
+    <p>IMC : <strong id="rpBMI">—</strong></p>
+    <p>Poids de référence : <strong id="rpPBW">—</strong></p>
+    <p>VT indicatif 6 mL/kg : <strong id="rpVT6">—</strong></p>
+    <p>VT indicatif 8 mL/kg : <strong id="rpVT8">—</strong></p>
+    <small>Valeurs indicatives. Vérifier le poids de calcul et le protocole clinique.</small>
+  </div>
+
+  <div class="rp-dose">
+    <h3>💉 Calculateur de dose</h3>
+
+    <label>Dose prescrite ou référencée (mg/kg)</label>
+    <input id="rpDoseKg" type="number" min="0" step="0.01" placeholder="Ex : dose validée">
+
+    <label>Concentration (mg/mL)</label>
+    <input id="rpConcentration" type="number" min="0" step="0.01" placeholder="Concentration">
+
+    <label>Poids utilisé pour le calcul</label>
+    <select id="rpDoseWeight">
+      <option value="actual">Poids réel</option>
+      <option value="reference">Poids de référence affiché</option>
+    </select>
+
+    <div class="rp-results">
+      <p>Dose calculée : <strong id="rpDoseMg">—</strong></p>
+      <p>Volume calculé : <strong id="rpDoseMl">—</strong></p>
+      <small>La dose de référence doit être validée pour le médicament, l'indication et le patient.</small>
+    </div>
+  </div>
+</section>
+
+<style>
+.patient-start {
+  background: #0d2340;
+  border: 1px solid #2674ad;
+  border-radius: 20px;
+  padding: 20px;
+  margin: 18px 0;
+  color: #eaf5ff;
+  font-family: Arial, sans-serif;
+}
+.patient-start h2,
+.patient-start h3 {
+  color: #24c8f5;
+}
+.patient-start label {
+  display: block;
+  margin: 13px 0 6px;
+  font-size: 16px;
+}
+.patient-start input,
+.patient-start select {
+  width: 100%;
+  box-sizing: border-box;
+  background: #06172a;
+  color: white;
+  border: 1px solid #327bb0;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 17px;
+}
+.rp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.rp-results {
+  background: #06172a;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 18px;
+  color: #f4dc72;
+}
+.rp-results strong {
+  color: #ffffff;
+}
+.rp-results small {
+  display: block;
+  color: #a9c4dc;
+  line-height: 1.5;
+}
+.rp-dose {
+  border-top: 1px solid #275276;
+  margin-top: 20px;
+  padding-top: 12px;
+}
+</style>
+
+<script>
+(function () {
+  const ids = [
+    "rpType", "rpWeight", "rpHeight", "rpAge", "rpSex",
+    "rpDoseKg", "rpConcentration", "rpDoseWeight"
+  ];
+
+  function val(id) {
+    return Number(document.getElementById(id).value);
+  }
+
+  function show(id, value) {
+    document.getElementById(id).textContent = value;
+  }
+
+  function calculateRP() {
+    const weight = val("rpWeight");
+    const height = val("rpHeight");
+    const age = val("rpAge");
+    const sex = document.getElementById("rpSex").value;
+    const type = document.getElementById("rpType").value;
+
+    let referenceWeight = weight;
+
+    if (type === "adult" && height >= 140 && height <= 220) {
+      referenceWeight = sex === "male"
+        ? 50 + 0.91 * (height - 152.4)
+        : 45.5 + 0.91 * (height - 152.4);
+    }
+
+    const valid = weight > 0 && height > 0;
+    const bmi = valid ? weight / Math.pow(height / 100, 2) : 0;
+
+    show("rpBMI", valid ? bmi.toFixed(1) : "—");
+    show("rpPBW", valid ? referenceWeight.toFixed(1) + " kg" : "—");
+
+    show("rpVT6", valid ? Math.round(referenceWeight * 6) + " mL" : "—");
+    show("rpVT8", valid ? Math.round(referenceWeight * 8) + " mL" : "—");
+
+    const dosePerKg = val("rpDoseKg");
+    const concentration = val("rpConcentration");
+    const doseWeight = document.getElementById("rpDoseWeight").value;
+    const calculationWeight = doseWeight === "reference"
+      ? referenceWeight : weight;
+
+    const doseMg = dosePerKg * calculationWeight;
+    const doseMl = concentration > 0 ? doseMg / concentration : 0;
+
+    show("rpDoseMg",
+      dosePerKg > 0 && valid ? doseMg.toFixed(2) + " mg" : "—"
+    );
+    show("rpDoseMl",
+      dosePerKg > 0 && concentration > 0 && valid
+        ? doseMl.toFixed(2) + " mL"
+        : "—"
+    );
+  }
+
+  ids.forEach(function (id) {
+    document.getElementById(id).addEventListener("input", calculateRP);
+    document.getElementById(id).addEventListener("change", calculateRP);
+  });
+
+  calculateRP();
+})();
+</script>
+
   <div class="card">
     <h2>👤 Patient</h2>
 
