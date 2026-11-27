@@ -127,14 +127,53 @@ footer {
   flex-wrap: wrap;
 }
 
+.
 .doctor-photo {
-  width: 145px;
-  height: 145px;
+  width: 180px;
+  height: 220px;
   object-fit: cover;
-  border-radius: 50%;
-  border: 4px solid #00c8ff;
-  box-shadow: 0 0 25px #00aaff;
+  object-position: center top;
+  border-radius: 18px;
+  border: 3px solid #00c8ff;
+  box-shadow: 0 0 20px #008cff;
+  flex-shrink: 0;
 }
+
+.hero {
+  background: linear-gradient(135deg, #03152d, #07539a);
+  padding: 15px;
+  border-bottom: 2px solid #00c8ff;
+}
+
+.hero-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  max-width: 1000px;
+  margin: auto;
+  flex-wrap: wrap;
+}
+
+.hero-text {
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .doctor-photo {
+    width: 130px;
+    height: 160px;
+  }
+
+  .hero-text h1 {
+    font-size: 25px;
+  }
+
+  .hero-text h2 {
+    font-size: 19px;
+  }
+}
+
 
 .hero-text {
   text-align: center;
