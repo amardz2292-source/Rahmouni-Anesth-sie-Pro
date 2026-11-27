@@ -405,6 +405,122 @@ footer {
 
 <div class="container">
 
+<section id="patient-first" style="background:#0d2340;color:#eaf5ff;padding:20px;border-radius:18px;border:1px solid #2674ad;margin-bottom:20px">
+
+<h2 style="color:#24c8f5">🩺 Patient - Calcul automatique</h2>
+
+<label>Patient</label>
+<select id="patientKind">
+<option value="adult">Adulte</option>
+<option value="child">Enfant</option>
+</select>
+
+<label>Poids réel (kg)</label>
+<input id="patientWeight" type="number" min="0.5" step="0.1" placeholder="Poids">
+
+<label>Taille (cm)</label>
+<input id="patientHeight" type="number" min="30" max="250" placeholder="Taille">
+
+<label>Âge (ans)</label>
+<input id="patientAge" type="number" min="0" max="120" step="0.1" placeholder="Âge">
+
+<label>Sexe</label>
+<select id="patientSex">
+<option value="male">Homme</option>
+<option value="female">Femme</option>
+</select>
+
+<div style="background:#06172a;padding:15px;border-radius:12px;margin-top:18px;color:#f4dc72">
+<h3 style="color:#24c8f5">Résultats</h3>
+<p>IMC : <strong id="patientBMI">—</strong></p>
+<p>Poids de référence : <strong id="patientRef">—</strong></p>
+<p>VT 6 mL/kg : <strong id="patientVT6">—</strong></p>
+<p>VT 8 mL/kg : <strong id="patientVT8">—</strong></p>
+<p>Ventilation/minute : <strong id="patientVE">—</strong></p>
+</div>
+
+<label>Fréquence respiratoire (cycles/min)</label>
+<input id="patientRR" type="number" min="1" max="80" placeholder="FR">
+
+<div style="background:#06172a;padding:15px;border-radius:12px;margin-top:18px">
+<h3 style="color:#24c8f5">💉 Calcul de dose</h3>
+
+<label>Dose validée (mg/kg)</label>
+<input id="dosePerKg" type="number" min="0" step="0.01" placeholder="Dose de référence">
+
+<label>Concentration (mg/mL)</label>
+<input id="drugConcentration" type="number" min="0" step="0.01" placeholder="Concentration">
+
+<p>Dose totale : <strong id="doseTotal">—</strong></p>
+<p>Volume : <strong id="doseVolume">—</strong></p>
+</div>
+
+<p style="color:#a9c4dc;font-size:13px">
+Calculateur d'aide uniquement. Vérifier le protocole, le poids de calcul, la dose maximale et le contexte clinique avant toute administration.
+</p>
+</section>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const number = id => Number($(id).value);
+
+  function calculatePatient() {
+    const w = number("patientWeight");
+    const h = number("patientHeight");
+    const rr = number("patientRR");
+    const kind = $("patientKind").value;
+    const sex = $("patientSex").value;
+
+    let ref = w;
+
+    if (kind === "adult" && h >= 140 && h <= 220) {
+      ref = sex === "male"
+        ? 50 + 0.91 * (h - 152.4)
+        : 45.5 + 0.91 * (h - 152.4);
+    }
+
+    const valid = w > 0 && h > 0;
+    const bmi = valid ? w / ((h / 100) ** 2) : 0;
+
+    $("patientBMI").textContent = valid ? bmi.toFixed(1) : "—";
+    $("patientRef").textContent = valid ? ref.toFixed(1) + " kg" : "—";
+
+    const vt6 = valid ? ref * 6 : 0;
+    const vt8 = valid ? ref * 8 : 0;
+
+    $("patientVT6").textContent = valid ? Math.round(vt6) + " mL" : "—";
+    $("patientVT8").textContent = valid ? Math.round(vt8) + " mL" : "—";
+
+    $("patientVE").textContent =
+      valid && rr > 0 ? (vt6 * rr / 1000).toFixed(2) + " L/min" : "—";
+
+    const dose = number("dosePerKg");
+    const concentration = number("drugConcentration");
+    const total = dose * w;
+
+    $("doseTotal").textContent =
+      dose > 0 && w > 0 ? total.toFixed(2) + " mg" : "—";
+
+    $("doseVolume").textContent =
+      dose > 0 && concentration > 0 && w > 0
+        ? (total / concentration).toFixed(2) + " mL"
+        : "—";
+  }
+
+  [
+    "patientKind", "patientWeight", "patientHeight",
+    "patientAge", "patientSex", "patientRR",
+    "dosePerKg", "drugConcentration"
+  ].forEach(id => {
+    $(id).addEventListener("input", calculatePatient);
+    $(id).addEventListener("change", calculatePatient);
+  });
+
+  calculatePatient();
+})();
+</script>
+
 <!-- CALCULATEUR PATIENT PRINCIPAL -->
 <section class="patient-start">
   <h2>🩺 Calculateur Patient</h2>
