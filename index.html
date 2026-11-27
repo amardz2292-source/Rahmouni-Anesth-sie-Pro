@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rahmouni Anesthésiste Pro</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #061426;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: linear-gradient(120deg, #061b3b, #003d72);
+  padding: 22px 15px;
+  text-align: center;
+  border-bottom: 2px solid #00bfff;
+}
+
+header h1 {
+  color: #28caff;
+  margin: 0;
+  font-size: 25px;
+}
+
+header p {
+  color: #d5eaff;
+  font-size: 13px;
+}
+
+.container {
+  padding: 15px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.card {
+  background: #0c2039;
+  border: 1px solid #1765a8;
+  border-radius: 15px;
+  padding: 16px;
+  margin-bottom: 15px;
+  box-shadow: 0 0 12px #003d7025;
+}
+
+h2 {
+  color: #35caff;
+  font-size: 19px;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin-top: 12px;
+  color: #d8eaff;
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  background: #07172b;
+  color: white;
+  border: 1px solid #2879b8;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #007bff, #00c6ff);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.result {
+  margin-top: 14px;
+  padding: 12px;
+  background: #07172b;
+  border-radius: 8px;
+  color: #ffe45c;
+  line-height: 1.8;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.menu button {
+  margin: 0;
+  background: #102e50;
+  border: 1px solid #168bce;
+}
+
+footer {
+  text-align: center;
+  color: #8ba9c8;
+  padding: 20px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🩺 Rahmouni Anesthésiste Pro</h1>
+  <p>Anesthésie · Réanimation · Ventilation</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>👤 Patient</h2>
+
+    <label>Âge (années)</label>
+    <input id="age" type="number" placeholder="Ex : 35">
+
+    <label>Sexe</label>
+    <select id="sex">
+      <option value="male">Homme</option>
+      <option value="female">Femme</option>
+    </select>
+
+    <label>Poids (kg)</label>
+    <input id="weight" type="number" placeholder="Ex : 70">
+
+    <label>Taille (cm)</label>
+    <input id="height" type="number" placeholder="Ex : 175">
+
+    <button onclick="calculatePatient()">
+      Calculer les paramètres
+    </button>
+
+    <div class="result" id="patientResult">
+      Résultats du patient
+    </div>
+  </div>
+
+  <div class="menu">
+    <button onclick="showSection('doses')">
+      💉 Calculs Doses
+    </button>
+
+    <button onclick="showSection('ventilation')">
+      🫁 Ventilation
+    </button>
+
+    <button onclick="showSection('reanimation')">
+      🚨 Réanimation
+    </button>
+
+    <button onclick="showSection('references')">
+      📚 Références
+    </button>
+  </div>
+
+  <div class="card" id="doses">
+    <h2>💉 Calculateur de doses</h2>
+    <p>
+      Sélectionnez un médicament et consultez
+      les informations de dosage validées.
+    </p>
+    <div class="result">
+      Base de médicaments en cours de préparation.
+      Les doses seront intégrées avec leurs références
+      et leurs limites de sécurité.
+    </div>
+  </div>
+
+  <div class="card" id="ventilation">
+    <h2>🫁 Calculateur Ventilation</h2>
+
+    <label>Volume courant (mL)</label>
+    <input id="vt" type="number" placeholder="Ex : 450">
+
+    <label>Fréquence respiratoire (/min)</label>
+    <input id="rr" type="number" placeholder="Ex : 14">
+
+    <button onclick="calculateVentilation()">
+      Calculer la ventilation minute
+    </button>
+
+    <div class="result" id="ventResult">
+      Résultat ventilation
+    </div>
+  </div>
+
+  <div class="card" id="reanimation">
+    <h2>🚨 Réanimation</h2>
+    <p>
+      Espace dédié aux calculateurs d'urgence
+      et aux protocoles de réanimation.
+    </p>
+  </div>
+
+  <div class="card" id="references">
+    <h2>📚 Références médicales</h2>
+    <p>
+      Les calculs cliniques doivent être vérifiés
+      selon les protocoles locaux et les références
+      médicales actualisées.
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  Rahmouni Anesthésiste Pro<br>
+  Outil d'aide au calcul médical
+</footer>
+
+<script>
+function calculatePatient() {
+  const weight = Number(document.getElementById("weight").value);
+  const height = Number(document.getElementById("height").value);
+  const sex = document.getElementById("sex").value;
+
+  if (weight <= 0 || height <= 0) {
+    alert("Veuillez entrer un poids et une taille valides.");
+    return;
+  }
+
+  const heightM = height / 100;
+  const bmi = weight / (heightM * heightM);
+
+  let ibw;
+
+  if (sex === "male") {
+    ibw = 50 + 0.91 * (height - 152.4);
+  } else {
+    ibw = 45.5 + 0.91 * (height - 152.4);
+  }
+
+  document.getElementById("patientResult").innerHTML =
+    "IMC : " + bmi.toFixed(1) + "<br>" +
+    "Poids idéal estimé : " + ibw.toFixed(1) + " kg";
+}
+
+function calculateVentilation() {
+  const vt = Number(document.getElementById("vt").value);
+  const rr = Number(document.getElementById("rr").value);
+
+  if (vt <= 0 || rr <= 0) {
+    alert("Veuillez entrer des valeurs valides.");
+    return;
+  }
+
+  const minuteVentilation = vt * rr / 1000;
+
+  document.getElementById("ventResult").innerHTML =
+    "Ventilation minute : " +
+    minuteVentilation.toFixed(2) + " L/min";
+}
+
+function showSection(id) {
+  document.getElementById(id).scrollIntoView({
+    behavior: "smooth"
+  });
+}
+</script>
+
+</body>
+</html>
